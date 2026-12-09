@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120611">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Beyond the Shine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120611; --ink:#f8f2f8; --line:rgba(248,242,248,.22);
+  --acc:#e8b86a; --acc-rgb:232,184,106;
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Jost',system-ui,-apple-system,sans-serif;
+  /* three sizes, scaled for phone */
+  --t-h:40px; --t-s:22px; --t-b:16px;
+  --pad:28px; --tab:72px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#07020a;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);font-weight:300;font-size:var(--t-b);line-height:1.65}
+button,input{font:inherit;color:inherit;background:none;border:0}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+
+/* phone column (fills the screen on a phone, framed on desktop) */
+.app{position:relative;max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;isolation:isolate}
+@media (min-width:600px){
+  body{display:grid;place-items:center;min-height:100vh;padding:24px 0}
+  .app{width:min(430px,100vw);height:min(900px,calc(100vh - 48px));min-height:0;border:1px solid rgba(248,242,248,.14);border-radius:44px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+  .screen{border-radius:44px}
+}
+.leak{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:.55;z-index:0;width:240px}
+.leak.tl{top:-40px;left:-40px}
+.leak.br{bottom:40px;right:-60px;transform:rotate(180deg);opacity:.35}
+
+/* type: exactly three styles */
+.h{font-family:var(--serif);font-weight:400;font-size:var(--t-h);line-height:1.05;letter-spacing:.04em;text-transform:uppercase}
+.s{font-family:var(--sans);font-weight:300;font-size:var(--t-s);line-height:1.4}
+.b{font-family:var(--sans);font-weight:300;font-size:var(--t-b);line-height:1.65}
+.acc{color:var(--acc)}
+
+/* screens */
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;z-index:1;scrollbar-width:none;background:radial-gradient(120% 60% at -10% -5%,rgba(120,40,120,.32),transparent 55%),radial-gradient(90% 50% at 110% 105%,rgba(150,60,140,.22),transparent 60%),var(--bg);background-attachment:local}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.inner{position:relative;padding:0 var(--pad) calc(var(--tab) + 48px)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:64px;padding:env(safe-area-inset-top) var(--pad) 0;background:linear-gradient(var(--bg) 55%,rgba(18,6,17,0))}
+.brand{font-family:var(--serif);font-size:var(--t-b);letter-spacing:.28em;text-transform:uppercase}
+.back{display:flex;align-items:center;gap:10px;padding:8px 0}
+.back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.2}
+
+/* line buttons (no pills) */
+.lbtn{display:inline-block;padding:10px 2px;border-bottom:1px solid rgba(248,242,248,.55);font-size:var(--t-b);transition:border-color .3s,color .3s}
+.lbtn:active,.lbtn:hover{border-bottom-color:var(--acc)}
+.rule{width:64px;height:1px;border:0;background:linear-gradient(90deg,transparent,rgba(var(--acc-rgb),.9),transparent);margin:18px auto}
+.rule.l{margin-left:0;background:linear-gradient(90deg,rgba(var(--acc-rgb),.9),transparent)}
+
+/* tab bar */
+.tabs{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(14,4,13,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(248,242,248,.12);transition:transform .45s}
+.tabs a{position:relative;display:grid;place-items:center;font-size:var(--t-b);color:rgba(248,242,248,1)}
+.tabs a::before{content:"";position:absolute;top:-1px;left:50%;width:0;height:1px;background:var(--ink);transform:translateX(-50%);transition:width .35s}
+.tabs a.on::before{width:56px}
+body.no-tabs .tabs{transform:translateY(110%)}
+
+/* HOME */
+#home{display:flex;flex-direction:column}
+#home .bg{position:absolute;inset:0}
+#home .bg img{width:100%;height:100%;object-fit:cover;object-position:58% 50%;transform:scale(1.08);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.16) translate(-2%,-1%)}}
+#home .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,6,17,.85) 0%,rgba(18,6,17,.66) 35%,rgba(18,6,17,.8) 70%,rgba(18,6,17,.98) 100%)}
+#home .bg img{filter:brightness(.75) saturate(.95)}
+#sparkles{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#home .hero{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px var(--pad) 56px}
+.spark{font-size:14px;margin:18px 0;text-shadow:0 0 12px #fff}
+#home h1{font-family:var(--serif);font-weight:400;font-size:58px;line-height:1.02;letter-spacing:.18em;margin-right:-.18em;text-transform:uppercase;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#home h1 em{display:block;font-style:normal;font-size:.62em;letter-spacing:.24em;margin:6px 0}
+#home .q{font-style:italic;margin-top:10px;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+#home .sub{font-weight:400;margin:10px 0 36px;text-shadow:0 0 2px rgba(0,0,0,.9),0 2px 16px rgba(0,0,0,.95)}
+#home .enter{font-weight:600;letter-spacing:.36em;padding:12px 4px 12px 14px;border-bottom:2px solid #fff;text-shadow:0 0 20px rgba(255,214,240,1),0 2px 12px rgba(0,0,0,1);filter:drop-shadow(0 0 8px rgba(255,214,240,.5))}
+
+/* CRYSTALS LIST */
+.intro{padding:20px 0 10px}
+.intro .b{margin-top:16px}
+.list{margin-top:26px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:18px;width:100%;padding:22px 0;border-bottom:1px solid var(--line);text-align:left;position:relative}
+.row::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--c);transition:width .5s}
+.row:active::after,.row:hover::after{width:100%}
+.row .g{height:96px;display:grid;place-items:center}
+.row .g img{max-height:96px;width:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.row .n{display:block}
+.row .k{display:block;color:var(--c)}
+.row .num{display:block;color:rgba(248,242,248,1);margin-bottom:2px}
+
+/* CRYSTAL DETAIL */
+.c-hero{position:relative;margin:-64px calc(var(--pad) * -1) 0;height:400px;overflow:hidden}
+.c-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 72%,transparent 100%)}
+.c-hero.alpha img{mix-blend-mode:normal;object-fit:contain;padding:70px 6px 0}
+.c-head{position:relative;margin-top:30px;text-align:center}
+.c-head .num{color:var(--acc)}
+.c-head .h{margin:0}
+.c-head .s{color:var(--acc);margin-top:18px}
+.c-head .ov{margin-top:28px;padding:0 6px}
+.keys{display:flex;justify-content:center;gap:0;margin-top:40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.keys span{flex:1;text-align:center;padding:12px 4px}
+.keys span+span{border-left:1px solid var(--line)}
+.topic{margin-top:64px}
+.topic .s{color:var(--acc)}
+.topic .rule{margin:16px 0 22px}
+.c-next{margin-top:72px;display:flex;flex-direction:column;align-items:flex-end}
+.c-next .b{display:block;margin:0}
+.c-next .lbtn{padding:2px 0 8px}
+
+/* FIND */
+.find{text-align:center;min-height:calc(100% - 64px);display:flex;flex-direction:column;justify-content:center;padding:0 0 calc(var(--tab) + 24px)}
+#find .inner{height:calc(100% - 64px);padding-bottom:0}
+#find .find{min-height:100%}
+.find .s{color:var(--acc);margin-top:20px}
+.find .desc{margin-top:20px}
+.search{display:flex;align-items:center;margin:30px 0 0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);border-radius:999px;padding:6px 6px 6px 22px}
+.search input{flex:1;min-width:0;outline:none;padding:10px 0;font-size:var(--t-b);font-weight:300}
+.search input::placeholder{color:rgba(248,242,248,.6)}
+.go{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#2a1c2c;display:grid;place-items:center}
+.go svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.4}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 24px;margin-top:32px}
+.chips button{padding:6px 0;border-bottom:1px solid rgba(248,242,248,.4);font-size:var(--t-b)}
+.chips button:active{border-bottom-color:var(--acc)}
+.nomatch{min-height:0;margin-top:12px;color:var(--acc)}
+.nomatch:empty{margin-top:0}
+.note{margin-top:36px}
+
+/* RESULT */
+.res{text-align:center;padding-top:8px}
+.res .gem{position:relative;margin:-64px calc(var(--pad) * -1) 10px;height:380px;overflow:hidden}
+.res .gem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 74%,transparent 100%)}
+.res .gem.alpha img{mix-blend-mode:normal;object-fit:contain;padding:64px 20px 0}
+.res .h{margin-top:6px}
+.res .blk{margin-top:10px}
+.res .blk .s{color:var(--acc);margin-bottom:8px}
+.res .step{margin-top:6px}
+.res .step .s{color:var(--acc);margin-bottom:8px}
+.res .actions{display:flex;justify-content:center;gap:32px;margin-top:40px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+.on .rv{opacity:1;transform:none}
+.on .rv:nth-child(2){transition-delay:.08s}.on .rv:nth-child(3){transition-delay:.16s}.on .rv:nth-child(4){transition-delay:.24s}.on .rv:nth-child(5){transition-delay:.32s}.on .rv:nth-child(6){transition-delay:.4s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* result: balanced 2-line wraps + more air */
+.res .b,.c-head .s,.find .b{text-wrap:balance}
+.res .blk .b,.res .step .b{max-width:362px;margin:0 auto}
+.res .gem{margin-bottom:26px!important}
+.res .h{margin-top:10px!important}
+.res .rule{margin:30px auto}
+.res .blk .s,.res .step .s{margin-bottom:12px!important}
+</style>
+</head>
+<body class="no-tabs">
+<div class="app" id="app">
+
+  <!-- HOME -->
+  <section class="screen" id="home">
+    <div class="bg"><img src="images/home.jpg" alt=""></div>
+    <canvas id="sparkles" aria-hidden="true"></canvas>
+    <div class="hero">
+      <span class="spark">✦</span>
+      <h1>Beyond<em>the</em>Shine</h1>
+      <span class="spark">✦</span>
+      <p class="s q">What lies beneath what we see?</p>
+      <p class="b sub">A digital journey through<br>crystals, light and belief</p>
+      <a class="enter" href="#crystals">ENTER</a>
+    </div>
+  </section>
+
+  <!-- CRYSTALS -->
+  <section class="screen" id="crystals">
+    <div class="top"><span class="brand">Beyond the Shine</span></div>
+    <div class="inner">
+      <div class="intro rv">
+        <h2 class="h">The Five<br>Crystals</h2>
+        <p class="b">Five natural forms, five visual worlds. Choose a crystal to begin.</p>
+      </div>
+      <div class="list rv" id="list"></div>
+    </div>
+  </section>
+
+  <!-- CRYSTAL -->
+  <section class="screen" id="crystal">
+    <div class="top"><a class="back" href="#crystals" aria-label="Back to crystals"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span class="b">Crystals</span></a></div>
+    <div class="inner" id="cBody"></div>
+  </section>
+
+  <!-- FIND -->
+  <section class="screen" id="find">
+    <div class="top"><span class="brand">Beyond the Shine</span></div>
+    <div class="inner">
+      <div class="find">
+        <h2 class="h rv">Find Your<br>Crystal</h2>
+        <p class="s rv">What’s on your mind?</p>
+        <p class="b desc rv">Describe a situation and discover a crystal traditionally associated with what you need.</p>
+        <form class="search rv" id="form" autocomplete="off">
+          <label for="q" style="position:absolute;left:-9999px">Describe your situation</label>
+          <input id="q" type="text" placeholder="Type in what you’re feeling today" enterkeyhint="go">
+          <button class="go" aria-label="Find my crystal"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+        <p class="b nomatch" id="nomatch" aria-live="polite"></p>
+        <div class="chips rv" id="chips">
+          <button data-t="I'm feeling stressed about a job and my career.">Job / Career</button>
+          <button data-t="I've been anxious and overwhelmed and can't sleep.">Stress / Anxiety</button>
+          <button data-t="I want more love and compassion in my relationships.">Relationships</button>
+          <button data-t="I need focus and clarity to study for an exam.">Focus</button>
+          <button data-t="I want to feel protected and set better boundaries.">Protection</button>
+        </div>
+        <p class="b note rv">Suggestions reflect traditional symbolism. They are not scientific or medical advice.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="result">
+    <div class="top"><a class="back" href="#find" aria-label="Back to Find your crystal"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span class="b">Find</span></a></div>
+    <div class="inner"><div class="res" id="rBody"></div></div>
+  </section>
+
+  <nav class="tabs" aria-label="Main">
+    <a href="#home" data-tab="home">Home</a>
+    <a href="#crystals" data-tab="crystals">Crystals</a>
+    <a href="#find" data-tab="find">Find</a>
+  </nav>
+</div>
+
+<script>
+const CRYSTALS = [
+{
+  id:'rose', spec:'SiO₂ · Hardness 7', focus:'62% 50%', facts:[["Quartz: silicon dioxide (SiO₂), hardness 7", "Pink from microscopic fibres and trace titanium or iron"],["Carved into beads and ornaments since antiquity", "Later folklore tied its colour to the heart"],["Seen as a stone of self-love and compassion", "A meaning people give it, not a property it has"]], name:'Rose Quartz', short:'Love', keys:['Love','Healing','Balance'], acc:'#eaa6c2',
+  images:{thumb:'images/rose-crystal.jpg', intro:'images/rose.jpg', detail:'images/rose.jpg', illusion:'images/rose-crystal.jpg', break:'images/rose-crystal.jpg', light:'images/rose.jpg', result:'images/rose.jpg'},
+  icons:['heart','lotus','stones'],
+  tagline:'The stone of love',
+  overview:'A soft pink quartz valued for its connection to love, healing and emotional balance.',
+  science:'A variety of quartz (silicon dioxide, SiO₂) with a hardness of 7. Its pink colour is usually linked to microscopic mineral fibres or trace elements such as titanium and iron. It rarely forms well-shaped crystals and is mostly found as massive rock.',
+  history:'Pink quartz has been carved into beads, seals and ornaments for thousands of years. Later folklore in many cultures linked its gentle colour to affection and the heart.',
+  uses:'Carved into beads, hearts and spheres, and polished into worry stones and facial rollers. Most pieces are cut from solid pink rock.',
+  meaning:'Known as the stone of love, linked to self-love, compassion and healing. These meanings come from tradition, not chemistry.',
+  words:['LOVE','SELF','CARE','CONNECTION'],
+  layers:['SiO₂ · hardness 7 · pink from microscopic fibres and trace elements.','Carved into beads and ornaments since antiquity; tied to the heart in later folklore.','A symbol of self-love and compassion — a meaning we give it.'],
+  frags:['Trigonal crystal system','Some pieces fade in strong sunlight','Light scatters off tiny inner fibres','Mined in Brazil and Madagascar','A soft glow, not a sparkle'],
+  match:['love','relationship','partner','friend','family','heartbreak','breakup','lonely','self-love','compassion','heart','kind'],
+  find:'Rose quartz is traditionally associated with love, compassion and emotional healing. It can be a gentle reminder to treat yourself and others with care.',
+  step:'Send a kind message to someone you care about — or write one to yourself.'
+},
+{
+  id:'clear', spec:'SiO₂ · Hardness 7', focus:'62% 45%', facts:[["Pure SiO₂ growing as six-sided prisms", "Piezoelectric: pressure creates an electric charge"],["Greek krystallos means “ice”", "Once thought to be water frozen forever"],["Called the “master healer”", "Believed to amplify intention and clarity"]], name:'Clear Quartz', short:'Clarity', keys:['Clarity','Focus','Amplification'], acc:'#d6e4ff',
+  images:{thumb:'images/clear-crystal.jpg', intro:'images/clear.jpg', detail:'images/clear.jpg', illusion:'images/clear-crystal.jpg', break:'images/clear-crystal.jpg', light:'images/clear.jpg', result:'images/clear.jpg'}, icons:['eye','spark','circle'],
+  tagline:'The stone of clarity',
+  overview:'Transparent, colourless quartz — the purest form of one of the most common minerals on Earth.',
+  science:'Pure silicon dioxide (SiO₂), hardness 7, growing as six-sided prisms. Quartz is piezoelectric: press it and it produces a tiny electric charge, which is why quartz oscillators keep time in watches and electronics.',
+  history:'The word “crystal” comes from the Greek krystallos, meaning ice. Ancient writers believed rock crystal was water frozen so deeply it could never melt.',
+  uses:'Quartz keeps time in watches and powers phones and radios. Rock crystal is also ground into lenses and carved into jewellery.',
+  meaning:'Called the “master healer”, believed to amplify intentions and bring clarity. Its transparency has long symbolised purity.',
+  words:['CLEAR','FOCUS','TRUTH','VISION'],
+  layers:['Pure SiO₂ · six-sided prisms · piezoelectric.','Greek krystallos, “ice”: once thought to be water frozen forever.','The “master healer”, believed to amplify intention.'],
+  frags:['Piezoelectric: pressure makes charge','Keeps time in quartz watches','Greek krystallos means ice','Grows as six-sided prisms','Used in precision optics'],
+  match:['focus','study','exam','clarity','clear','confused','decision','decide','concentrate','goal','think','overthinking'],
+  find:'Clear quartz is traditionally associated with clarity and focus. It can stand for clearing the noise so you can see what matters.',
+  step:'Write down the one question you most need answered, then list three facts you already know about it.'
+},
+{
+  id:'citrine', spec:'SiO₂ + iron · Hardness 7', focus:'55% 45%', facts:[["Quartz coloured by traces of iron", "Much sold citrine is heat-treated amethyst"],["Named from the French citron, “lemon”", "Popular in 19th-century Scottish jewellery"],["Known as the “merchant’s stone”", "Linked to confidence and abundance"]], name:'Citrine', short:'Confidence', keys:['Confidence','Motivation','Opportunity'], acc:'#f3bd6a',
+  images:{thumb:'images/citrine-crystal.jpg', intro:'images/citrine.jpg', detail:'images/citrine.jpg', illusion:'images/citrine-crystal.jpg', break:'images/citrine-crystal.jpg', light:'images/citrine.jpg', result:'images/citrine.jpg'},
+  icons:['sun','arrow','door'],
+  tagline:'The stone of confidence',
+  overview:'A golden quartz that glows from pale lemon to deep amber.',
+  science:'A yellow to orange quartz coloured by traces of iron. Natural citrine is rare; much of what is sold is amethyst that has been heat-treated until it turns golden.',
+  history:'Its name comes from the French citron, meaning lemon. It became a popular gemstone in 19th-century jewellery, especially in Scotland.',
+  uses:'Faceted into rings and pendants for its golden glow, and long sold as an affordable alternative to topaz.',
+  meaning:'Known as the “merchant’s stone”, kept in shops for success. Its sunny colour links it to confidence and optimism.',
+  words:['SHINE','DRIVE','CHANCE','GROWTH'],
+  layers:['Quartz + trace iron · often heat-treated amethyst.','French citron, “lemon”; loved in 19th-century jewellery.','The “merchant’s stone” of confidence and abundance.'],
+  frags:['Coloured by traces of iron','Often heat-treated amethyst','French citron: lemon','Hardness 7, like all quartz','Golden tones made by heat'],
+  match:['job','career','work','money','interview','confidence','confident','motivation','business','success','opportunity','promotion','presentation'],
+  find:'Citrine is traditionally associated with confidence, motivation and new opportunities. It can support clarity, focus and a more positive mindset during career-related stress.',
+  step:'Write down one achievable career step you can take today.'
+},
+{
+  id:'amethyst', spec:'SiO₂ + iron · Hardness 7', focus:'52% 50%', facts:[["Purple from iron plus natural radiation", "Colour can fade in long sunlight"],["Greek amethystos: “not intoxicated”", "Set in bishops’ rings and royal regalia"],["Associated with calm and restful sleep", "A symbol of intuition and balance"]], name:'Amethyst', short:'Calm', keys:['Calm','Intuition','Balance'], acc:'#bf9af2',
+  images:{thumb:'images/amethyst-crystal.jpg', intro:'images/amethyst.jpg', detail:'images/amethyst.jpg', illusion:'images/amethyst-crystal.jpg', break:'images/amethyst-crystal.jpg', light:'images/amethyst.jpg', result:'images/amethyst.jpg'}, icons:['moon','eye','stones'],
+  tagline:'The stone of calm',
+  overview:'A violet quartz that has fascinated people for millennia.',
+  science:'Purple quartz whose colour comes from iron impurities combined with natural radiation in the earth. Long exposure to sunlight or heat can fade it.',
+  history:'From the Greek amethystos, “not intoxicated” — the Greeks believed it protected against drunkenness. It was later set in bishops’ rings and royal regalia.',
+  uses:'Set in jewellery since ancient Egypt and the birthstone for February. Whole geodes are displayed in homes and museums.',
+  meaning:'Associated with calm and a quiet mind. Many keep it by the bed for restful sleep, and link it to intuition.',
+  words:['CALM','REST','DREAM','STILL'],
+  layers:['Quartz + iron + natural radiation · fades in sunlight.','Greek amethystos, “not intoxicated”; set in bishops’ rings.','A stone of calm, sleep and intuition.'],
+  frags:['Colour from iron and radiation','Fades in long sunlight','Greek: “not intoxicated”','Often grows inside geodes','Turns golden when heated'],
+  match:['stress','anxiety','anxious','sleep','calm','overwhelm','worry','worried','tired','restless','panic','burnout','nervous'],
+  find:'Amethyst is traditionally associated with calm, rest and balance. It can be a quiet symbol for slowing down when everything feels like too much.',
+  step:'Take five slow breaths and name one thing you can let go of tonight.'
+},
+{
+  id:'tourmaline', spec:'Boron silicate · Hardness 7–7.5', focus:'48% 45%', facts:[["Black tourmaline (schorl) is a boron silicate", "Pyroelectric: heat creates an electric charge"],["Dutch traders called it “aschentrekker”", "It pulled ash from their pipes when heated"],["Believed to ground and protect", "Said to absorb negativity"]], name:'Black Tourmaline', short:'Protection', keys:['Protection','Grounding','Strength'], acc:'#c9c0dc',
+  images:{thumb:'images/tourmaline-crystal.jpg', intro:'images/tourmaline.jpg', detail:'images/tourmaline.jpg', illusion:'images/tourmaline-crystal.jpg', break:'images/tourmaline-crystal.jpg', light:'images/tourmaline.jpg', result:'images/tourmaline.jpg'}, icons:['shield','stones','circle'],
+  tagline:'The stone of protection',
+  overview:'A deep black crystal with long, striated prisms and a glassy shine.',
+  science:'Black tourmaline, or schorl, is a complex boron silicate. Its striated prisms are pyroelectric and piezoelectric: heating or pressing them creates an electric charge.',
+  history:'Dutch traders in the 1700s noticed heated tourmaline attracted ash, earning it the nickname “aschentrekker” — ash puller.',
+  uses:'Used in jewellery and prized by collectors. Its electric charge under heat or pressure made it useful in pressure sensors.',
+  meaning:'Seen as a stone of protection, believed to absorb negativity. Many carry it to feel grounded during stressful times.',
+  words:['SHIELD','GROUND','STRONG','SAFE'],
+  layers:['Boron silicate · striated prisms · pyroelectric.','“Aschentrekker”: the ash puller of Dutch traders.','A shield that grounds and absorbs negativity.'],
+  frags:['A complex boron silicate','Long striated prisms','Heat makes an electric charge','Nicknamed the “ash puller”','The most common tourmaline'],
+  match:['protect','protection','safe','negative','boundar','ground','toxic','fear','afraid','energy','move','moving','new place'],
+  find:'Black tourmaline is traditionally associated with protection and grounding. It can symbolise holding your boundaries steady.',
+  step:'Name one boundary you want to keep this week, and who it protects.'
+}];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const hexRgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255].join(',')};
+const setAcc=(el,c)=>{el.style.setProperty('--acc',c.acc);el.style.setProperty('--acc-rgb',hexRgb(c.acc))};
+const short=c=>c.name.replace(/ Quartz$/,'').replace(/^Black /,'');
+const hero=c=>`images/${c.id}-hero.jpg`;
+const FOCUS={rose:'55% 50%',clear:'58% 46%',citrine:'50% 50%',amethyst:'50% 50%'};
+
+/* list */
+$('#list').innerHTML=CRYSTALS.map((c,i)=>`<a class="row" href="#crystal/${c.id}" style="--c:${c.acc}">
+  <div class="g"><img src="images/${c.id}-cut.webp" alt="${c.name}" loading="lazy"></div>
+  <div><span class="b num">${String(i+1).padStart(2,'0')}</span><span class="s n">${short(c)}</span><span class="b k">${c.short}</span></div></a>`).join('');
+
+/* detail */
+function renderCrystal(id){
+  const i=Math.max(0,CRYSTALS.findIndex(c=>c.id===id)), c=CRYSTALS[i], nx=CRYSTALS[i+1];
+  setAcc($('#crystal'),c);
+  const T=[['history','History'],['uses','Uses'],['meaning','Meaning']];
+  $('#cBody').innerHTML=`
+    <div class="c-hero ${c.id}"><img src="${hero(c)}" alt="${c.name}" style="object-position:${FOCUS[c.id]||'50% 50%'}"></div>
+    <div class="c-head rv">
+      <h2 class="h">${c.name.replace(' ','<br>')}</h2>
+      <p class="s">${c.tagline.replace(/^the /i,'The ')}</p>
+      <div class="keys">${c.keys.map(k=>`<span class="b">${k}</span>`).join('')}</div>
+    </div>
+    ${T.map(([k,h])=>`<div class="topic rv"><h3 class="s">${h}</h3><hr class="rule l"><p class="b">${c[k]}</p></div>`).join('')}
+    <div class="c-next">${nx
+      ?`<span class="b">Next crystal</span><a class="lbtn" href="#crystal/${nx.id}">${nx.name}</a>`
+      :`<span class="b">You’ve seen all five</span><a class="lbtn" href="#find">Find Your Crystal</a>`}</div>`;
+}
+
+/* find */
+function suggest(text){const t=' '+text.toLowerCase();let best=null,score=0;
+  CRYSTALS.forEach(c=>{let s=0;c.match.forEach(k=>{if(t.includes(k))s++});if(s>score){score=s;best=c}});return best}
+$$('#chips button').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.t;$('#nomatch').textContent=''});
+let last=null;
+const STEP={clear:'Write down the one question you most need answered today.'};
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault(); const v=$('#q').value.trim();
+  if(!v){$('#nomatch').textContent='Tell us a little about what’s on your mind.';return}
+  const c=suggest(v);
+  if(!c){$('#nomatch').textContent='No match yet. Try naming a feeling, or pick a topic below.';return}
+  $('#nomatch').textContent=''; $('#q').blur();
+  const tl=' '+v.toLowerCase(), hits=c.match.filter(k=>tl.includes(k)).slice(0,2).map(k=>`“${k.replace(/^boundar$/,'boundaries')}”`);
+  const said=hits.length>1?hits.join(' and '):hits[0], q=c.keys.map(k=>k.toLowerCase());
+  const nm=c.name.replace(/^Black /,'');let why=`You mentioned ${said}. ${nm} stands for ${q[0]} and ${q[1]}.`;
+  if(why.length>86)why=`You mentioned ${hits[0]}. ${nm} stands for ${q[0]} and ${q[1]}.`;
+  last={c,why};
+  location.hash='#result';
+});
+function renderResult(){
+  if(!last){location.replace('#find');return false}
+  const {c,why}=last; setAcc($('#result'),c);
+  $('#rBody').innerHTML=`
+    <div class="gem rv ${c.id}"><img src="${hero(c)}" alt="${c.name}" style="object-position:${FOCUS[c.id]||'50% 50%'}"></div>
+    <p class="b rv">Your crystal suggestion</p>
+    <h2 class="h rv">${c.name.replace(' ','<br>')}</h2>
+    <div class="rv"><hr class="rule"><div class="blk"><h3 class="s">Why this crystal</h3><p class="b">${why}</p></div></div>
+    <div class="rv"><hr class="rule"><div class="step"><h3 class="s">✦&nbsp; A small step you can take</h3><p class="b">${STEP[c.id]||c.step}</p></div></div>
+    <div class="actions rv"><a class="lbtn" href="#crystal/${c.id}">Explore ${short(c)}</a><a class="lbtn" href="#find" id="again">Ask again</a></div>`;
+  return true;
+}
+
+/* router */
+function route(){
+  let [id,arg]=(location.hash.slice(1)||'home').split('/');
+  if(!['home','crystals','crystal','find','result'].includes(id))id='home';
+  if(id==='crystal')renderCrystal(arg);
+  if(id==='result'&&!renderResult())return;
+  if(id==='find'&&!arg){$('#q').value='';$('#nomatch').textContent=''}
+  $$('.screen').forEach(s=>{const on=s.id===id;if(on&&!s.classList.contains('on'))s.scrollTop=0;if(on&&id==='crystal')s.scrollTop=0;s.classList.toggle('on',on)});
+  document.body.classList.toggle('no-tabs',id==='home');
+  const tab={home:'home',crystals:'crystals',crystal:'crystals',find:'find',result:'find'}[id];
+  $$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
+  document.title=(id==='home'?'':({crystals:'The Five Crystals',crystal:'Crystal',find:'Find Your Crystal',result:'Your Crystal'}[id]+' — '))+'Beyond the Shine';
+}
+function twinkles(cv,host,pageId,o){
+  const ctx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W=0,H=0,S=[],B=[];
+  function place(){for(let k=0;k<50;k++){const x=W*(.05+Math.random()*.9),y=H*(o.top+Math.random()*(o.bottom-o.top));
+      if(o.avoid&&o.avoid(x/W,y/H))continue;if(S.some(s=>Math.hypot(s.x-x,s.y-y)<W*.1))continue;return[x,y]}return[W*Math.random(),H*o.top]}
+  function make(t,delay=0){const[x,y]=place();return{x,y,t0:t+delay,dur:3600+Math.random()*2800,size:(o.min+Math.random()*(o.max-o.min))*Math.max(.7,Math.min(1.4,W/1400)),tilt:(Math.random()-.5)*.35,warm:Math.random()<.35}}
+  function size(){const d=Math.min(devicePixelRatio||1,2);W=host.clientWidth;H=host.clientHeight;if(!W)return;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    const t=performance.now();S=[];for(let i=0;i<o.count;i++)S.push(make(t,i*(5200/o.count)+Math.random()*500));
+    B=Array.from({length:o.orbs||0},()=>({x:Math.random()*W,y:Math.random()*H,r:20+Math.random()*70,vx:(Math.random()-.5)*.12,vy:-(.03+Math.random()*.1),ph:Math.random()*6.3,c:Math.random()<.5?'210,150,235':'255,190,225'}))}
+  function star(x,y,r,a,tilt,warm){const tint=warm?'255,236,214':'246,236,255';
+    ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.globalCompositeOperation='lighter';
+    let g=ctx.createRadialGradient(0,0,0,0,0,r*.9);g.addColorStop(0,`rgba(${tint},${.45*a})`);g.addColorStop(.25,`rgba(${tint},${.12*a})`);g.addColorStop(1,`rgba(${tint},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*.9,0,Math.PI*2);ctx.fill();
+    const ray=(len,w,al,rot)=>{ctx.save();ctx.rotate(rot);const lg=ctx.createLinearGradient(-len,0,len,0);lg.addColorStop(0,`rgba(${tint},0)`);lg.addColorStop(.5,`rgba(255,255,255,${al})`);lg.addColorStop(1,`rgba(${tint},0)`);
+      ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(-len,0);ctx.quadraticCurveTo(0,-w,len,0);ctx.quadraticCurveTo(0,w,-len,0);ctx.fill();ctx.restore()};
+    ray(r*2.1,r*.06,.95*a,0);ray(r*1.5,r*.05,.85*a,Math.PI/2);ray(r*.7,r*.035,.4*a,Math.PI/4);ray(r*.7,r*.035,.4*a,-Math.PI/4);
+    g=ctx.createRadialGradient(0,0,0,0,0,r*.14);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*.14,0,Math.PI*2);ctx.fill();ctx.restore()}
+  function orbs(t){ctx.globalCompositeOperation='lighter';B.forEach(b=>{b.x+=b.vx;b.y+=b.vy;if(b.y<-b.r){b.y=H+b.r;b.x=Math.random()*W}
+      const a=(.035+.03*Math.sin(t/2200+b.ph));const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);g.addColorStop(0,`rgba(${b.c},${a})`);g.addColorStop(.6,`rgba(${b.c},${a*.4})`);g.addColorStop(1,`rgba(${b.c},0)`);
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill()});ctx.globalCompositeOperation='source-over'}
+  function frame(t){
+    if(document.getElementById(pageId).classList.contains('on')){
+      if(!W)size();ctx.clearRect(0,0,W,H);if(B.length)orbs(t);
+      S.forEach((s,i)=>{const p=(t-s.t0)/s.dur;if(p<0)return;if(p>=1){S[i]=make(t,300+Math.random()*1600);return}
+        const e=Math.sin(Math.PI*p);star(s.x,s.y,s.size*(.55+.45*e),e*e,s.tilt+p*.25,s.warm)})}
+    if(!reduce)requestAnimationFrame(frame)}
+  addEventListener('resize',size);size();
+  if(reduce){if(W){if(B.length)orbs(0);S.forEach(s=>star(s.x,s.y,s.size,.8,s.tilt,s.warm))}}else requestAnimationFrame(frame);
+  return size;
+}
+
+const resizeTw=twinkles($('#sparkles'),$('#home'),'home',{count:3,min:22,max:46,top:.06,bottom:.94,avoid:(x,y)=>((x-.5)/.38)**2+((y-.5)/.36)**2<1});
+addEventListener('hashchange',()=>{route();if(location.hash==='#home'||!location.hash)requestAnimationFrame(resizeTw)}); route();
+</script>
+</body>
+</html>
